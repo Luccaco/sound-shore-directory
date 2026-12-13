@@ -154,7 +154,7 @@ select{border:1.5px solid var(--line);background:var(--card);color:var(--ink);bo
 .biz{padding-top:clamp(18px,3vw,32px)}
 .crumbs{font-size:14px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .crumbs a{color:var(--mute)}
-.bhero{display:block;max-width:760px}
+.bhero{display:block}
 .bpic{position:relative;border-radius:18px;overflow:hidden;min-height:290px;display:grid;place-items:center;background:var(--y);color:var(--k);border:2px solid var(--k)}
 .bpic .pat{position:absolute;inset:0;width:100%;height:100%;opacity:.09}
 .bpic .big{position:relative;font-weight:700;font-size:clamp(64px,9vw,116px);line-height:1;letter-spacing:-.04em}
@@ -176,7 +176,9 @@ select{border:1.5px solid var(--line);background:var(--card);color:var(--ink);bo
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .acts a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;font-weight:700;text-decoration:none;border:2px solid var(--ink);color:var(--ink)}
 .acts a.pri{background:var(--y);color:var(--k);border-color:var(--k)}
-.bgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:clamp(24px,4vw,48px)}
+.bgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:start}
+.about{margin-top:clamp(24px,4vw,44px)}
+@media(min-width:821px){.side{position:sticky;top:20px}}
 .bgrid h2{font-size:28px;margin-bottom:10px}
 .bgrid p{margin:0 0 12px;max-width:62ch}
 .small-links{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;margin-top:6px}
@@ -191,7 +193,7 @@ select{border:1.5px solid var(--line);background:var(--card);color:var(--ink);bo
 .sub{background:var(--k);border-color:var(--k);color:#fff}.sub h3{color:var(--y)}.sub p{color:#c9cdd6}
 .more-h{margin:clamp(28px,4vw,52px) 0 14px;font-size:clamp(24px,3vw,32px)}
 .back{color:var(--blue-ink);font-weight:600}
-.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:22px;max-width:1240px}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:22px}
 .gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block;border:1.5px solid var(--line)}
 @media(max-width:640px){.gal{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.gal img{scroll-snap-align:start}}
 .hours{white-space:pre-line;font-size:15px;margin:0}
@@ -462,7 +464,7 @@ function bizPage(d){const tel=(d.phone||"").replace(/[^0-9+]/g,""),maps=mapsUrl(
   :`<div class="panel"><h3>Own ${esc(d.name)}?</h3><p><b>Claim it for free</b> to keep your address, phone and links up to date.</p><a class="btn ghost-b" href="${claim("claim")}">Claim this listing — free</a>
  <p style="margin-top:16px"><b>Get featured from $29/month</b> to appear at the top of ${esc(d.category)} in ${esc(d.town)}, with photos, hours, deals and a badge.</p><a class="btn" href="${claim("feature")}">Get featured</a> <a class="plan-link" href="/#featured">Compare plans</a></div>`;
  return `<nav class="crumbs" aria-label="Breadcrumb"><a href="/#browse">Directory</a><span>›</span><a href="/#${slug(d.category)}">${esc(d.category)}</a><span>›</span><span>${esc(d.name)}</span></nav>
- <div class="bhero">
+ <div class="bgrid"><div class="bmain"><div class="bhero">
  <div class="btitle"><div class="tag">${esc(d.category)}</div><h1>${esc(d.name)}</h1><div class="where">${esc(where(d))}</div>${f?`<span class="badge b-feat">★ Featured in Sound Shore Dispatch</span>`:""}${badge(d)}
  <div class="links"><a href="/#${slug(d.category)}">More ${esc(d.category)}</a><a href="/#${slug(d.town)}">Everything in ${esc(d.town)}</a></div>
  <div class="contact"><div class="row">${ic.pin}<a href="${maps}" target="_blank" rel="noopener">${esc(d.address)}</a></div>
@@ -471,10 +473,10 @@ function bizPage(d){const tel=(d.phone||"").replace(/[^0-9+]/g,""),maps=mapsUrl(
  ${d.instagram?`<div class="row">${ic.ig}<a href="https://www.instagram.com/${encodeURIComponent(d.instagram)}/" target="_blank" rel="noopener">@${esc(d.instagram)}</a></div>`:""}
  <div class="acts">${d.phone?`<a class="pri" href="tel:${esc(tel)}">Call ${esc(d.phone)}</a>`:""}${d.website?`<a href="${esc(d.website)}" target="_blank" rel="noopener">Visit website</a>`:""}${d.instagram?`<a href="https://www.instagram.com/${encodeURIComponent(d.instagram)}/" target="_blank" rel="noopener">${ic.ig}&nbsp; See photos on Instagram</a>`:""}<a href="${maps}" target="_blank" rel="noopener">Get directions</a></div></div></div></div>
  ${f&&f.photos&&f.photos.length?`<div class="gal">${f.photos.slice(0,6).map((u,i)=>`<img src="${esc(u)}" alt="${esc(d.name)} photo ${i+1}" loading="${i?"lazy":"eager"}">`).join("")}</div>`:""}
- <div class="bgrid"><div><h2>About ${esc(d.name)}</h2>${about}<p style="color:var(--mute)">${esc(srcText(d))}</p>
- <div class="small-links"><a href="${claim("edit")}">Suggest an edit</a></div></div>
- <div class="side">${side}
- <div class="panel sub"><h3>Local news in your inbox</h3><p>Sound Shore Dispatch covers the stories, numbers and businesses shaping Rye, Rye Brook, Port Chester, Harrison, Purchase, Glenville and Greenwich.</p><a class="btn" href="${SUBSCRIBE_URL}" target="_blank" rel="noopener">Subscribe free</a></div></div></div>
+ <div class="about"><h2>About ${esc(d.name)}</h2>${about}<p style="color:var(--mute)">${esc(srcText(d))}</p>
+ <div class="small-links"><a href="${claim("edit")}">Suggest an edit</a></div></div></div>
+ <aside class="side">${side}
+ <div class="panel sub"><h3>Local news in your inbox</h3><p>Sound Shore Dispatch covers the stories, numbers and businesses shaping Rye, Rye Brook, Port Chester, Harrison, Purchase, Glenville and Greenwich.</p><a class="btn" href="${SUBSCRIBE_URL}" target="_blank" rel="noopener">Subscribe free</a></div></aside></div>
  ${more.length?`<h2 class="more-h">More ${esc(d.category.toLowerCase())} ${near.length>=3?"in "+esc(d.town):"nearby"}</h2><div class="grid">${more.map(card).join("")}</div>`:""}
  <p style="margin-top:28px"><a class="back" href="/#browse">← Back to the directory</a></p>`}
 window.SSD={DATA,bizPage,where,srcText};
