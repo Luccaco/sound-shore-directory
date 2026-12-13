@@ -26,6 +26,13 @@ html{scroll-padding-top:72px}
 .btn:hover{background:#ffd866}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+// Google Analytics 4: paste the Measurement ID (G-XXXXXXXXXX) here. Empty = no tracking.
+const GA_ID="G-EF2R58MVLN";
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+if(GA_ID){const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+GA_ID;document.head.appendChild(s);gtag("js",new Date());gtag("config",GA_ID,{send_page_view:false})}
+function track(name,params){if(GA_ID)gtag("event",name,params||{})}
+</script>
 </head>
 <body>
 
@@ -375,7 +382,7 @@ const initials=n=>n.replace(/^the\s+/i,"").split(/\s+/).filter(w=>/[a-z0-9]/i.te
 const badge=d=>d.status==="chamber"?`<span class="badge b-chamber" title="Listed in the ${esc(d.source)} member directory">✓ Chamber member</span>`:d.status==="website"?`<span class="badge b-website" title="${esc(d.source)}, checked Dec 2026">✓ Confirmed on business website</span>`:`<span class="badge b-unverified">Not yet confirmed</span>`;
 const mapsUrl=d=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.name+" "+d.address);
 
-function card(d){return `<article class="card"><div><h3><a href="#${d.id}">${esc(d.name)}</a></h3><div class="meta">${esc(d.category)} · ${esc(d.town)}</div>${badge(d)}</div>
+function card(d){return `<article class="card" data-biz="${esc(d.name)}" data-cat="${esc(d.category)}" data-town="${esc(d.town)}"><div><h3><a href="#${d.id}">${esc(d.name)}</a></h3><div class="meta">${esc(d.category)} · ${esc(d.town)}</div>${badge(d)}</div>
  <div class="det"><div class="row">${ic.pin}<a href="${mapsUrl(d)}" target="_blank" rel="noopener">${esc(d.address)}</a></div>
  ${d.phone?`<div class="row">${ic.ph}<a class="ph" href="tel:${esc(d.phone.replace(/[^0-9+]/g,""))}">${esc(d.phone)}</a></div>`:""}
  ${d.website?`<div class="row">${ic.web}<a href="${esc(d.website)}" target="_blank" rel="noopener">${esc(host(d.website))}</a></div>`:""}
@@ -405,7 +412,7 @@ $("vonly").onchange=e=>{st.v=e.target.checked;st.shown=24;sync()};
 $("more").onclick=()=>{st.shown+=24;sync()};
 $("pills").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();st.town=st.town===a.dataset.town?"":a.dataset.town;st.shown=24;if(location.hash.startsWith("#biz-"))history.pushState(null,"","#browse");sync();route();$("browse").scrollIntoView({behavior:"smooth"})});
 let tm;$("q").addEventListener("input",e=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=e.target.value;st.shown=24;sync()},150)});
-$("sform").addEventListener("submit",e=>{e.preventDefault();st.q=$("q").value;sync();$("browse").scrollIntoView({behavior:"smooth"})});
+$("sform").addEventListener("submit",e=>{e.preventDefault();st.q=$("q").value;if(st.q.trim())track("search",{search_term:st.q.trim()});sync();$("browse").scrollIntoView({behavior:"smooth"})});
 
 function fromHash(){const h=location.hash.slice(1);if(!h||h.startsWith("biz-")||["browse","featured","add","top"].includes(h))return;
  const t=TOWNS.find(t=>slug(t)===h),c=catNames.find(c=>slug(c)===h);if(t){st.town=t;st.cat="";st.shown=24}if(c){st.cat=c;st.town="";st.shown=24}}
@@ -434,7 +441,15 @@ function bizPage(d){const tel=(d.phone||"").replace(/[^0-9+]/g,""),maps=mapsUrl(
  <p style="margin-top:28px"><a class="back" href="#browse">← Back to the directory</a></p>`}
 function route(){const h=location.hash.slice(1),d=h.startsWith("biz-")&&DATA.find(x=>x.id===h);
  document.querySelector(".hero").hidden=!!d;$("browse").hidden=!!d;$("featured").hidden=!!d;$("bizview").hidden=!d;
- if(d){$("bizwrap").innerHTML=bizPage(d);document.title=d.name+" · Sound Shore Directory";scrollTo(0,0)}else{document.title="Sound Shore Directory"}}
+ const w=$("bizwrap");if(d){w.innerHTML=bizPage(d);w.dataset.biz=d.name;w.dataset.cat=d.category;w.dataset.town=d.town;document.title=d.name+" · Sound Shore Directory";scrollTo(0,0)}else{delete w.dataset.biz;document.title="Sound Shore Directory"}
+ pageView(d)}
+let lastPV="";function pageView(d){const u=location.href;if(u===lastPV)return;lastPV=u;
+ const p={page_location:u,page_title:document.title};if(d){p.business_name=d.name;p.business_category=d.category;p.business_town=d.town}track("page_view",p);if(d)track("view_business",{business_name:d.name,business_category:d.category,business_town:d.town})}
+// click tracking: calls, websites, Instagram, directions, subscribe
+document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a)return;const h=a.getAttribute("href");
+ let ev=h.startsWith("tel:")?"call_click":h.includes("google.com/maps")?"directions_click":h.includes("instagram.com")?"instagram_click":h.includes("soundshoredispatch.com/subscribe")?"subscribe_click":/^https?:/.test(h)?"website_click":"";if(!ev)return;
+ const b=a.closest("[data-biz]");const p={link_url:a.href,placement:a.closest("#bizwrap")?"business_page":b?"listing_card":"site"};
+ if(b){p.business_name=b.dataset.biz;p.business_category=b.dataset.cat;p.business_town=b.dataset.town}track(ev,p)},true);
 
 // form: prefill from business pages
 const F=$("addf"),E=F.elements;
@@ -488,7 +503,7 @@ F.addEventListener("submit",async e=>{e.preventDefault();
  const btn=$("sendbtn");btn.disabled=true;btn.textContent="Sending…";
  try{const fd=new FormData(F);fd.delete("company_fax");fd.delete("photos");PHOTOS.forEach((f,i)=>fd.append("photo"+(i+1),f,f.name));if(iv!=="featured"){fd.delete("plan")}fd.append("subject",INTENT[iv].subj+(iv==="featured"?" ("+(F.querySelector("[name=plan]:checked").value)+")":"")+": "+E["name"].value);
   const res=await fetch(FORM_ENDPOINT,{method:"POST",body:fd,headers:{Accept:"application/json"}});
-  if(!res.ok)throw new Error(res.status);
+  if(!res.ok)throw new Error(res.status);track("generate_lead",{form_type:iv,plan:iv==="featured"?F.querySelector("[name=plan]:checked").value:"free",business_name:E["name"].value});
   const name=E["name"].value,email=E["email"].value;F.hidden=true;
   const t=document.createElement("div");t.className="thanks";t.id="thanks";t.innerHTML=`<h3>Thanks — we’ve got it.</h3><p></p><a class="btn" href="#add" id="again">Submit another business</a>`;
   t.querySelector("p").textContent=iv==="featured"?`We’ll email ${email} to confirm your featured plan for ${name} and set it up.`:`We’ll review the details for ${name} and reply to ${email} if we have questions.`;
