@@ -52,7 +52,20 @@ html{scroll-padding-top:72px}
 .credit{position:absolute;right:max(5vw,16px);bottom:10px;font-size:12px;color:#ffffffa0}
 
 
-.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-behavior:smooth;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.catwrap{position:relative}
+.catnav{display:none}
+@media (hover:hover) and (pointer:fine){
+ .catnav{position:absolute;top:0;bottom:6px;width:96px;display:flex;align-items:center;pointer-events:none;z-index:2;transition:opacity .15s}
+ .catnav.l{left:0;justify-content:flex-start;background:linear-gradient(90deg,var(--bg) 45%,transparent)}
+ .catnav.r{right:0;justify-content:flex-end;background:linear-gradient(270deg,var(--bg) 45%,transparent)}
+ .catnav[hidden]{display:flex!important;opacity:0}
+ .catnav[hidden] button{pointer-events:none}
+ .catnav button{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--k);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px rgba(17,24,39,.12)}
+ .catnav button:hover{background:var(--y);color:var(--k)}
+ .catnav button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+}
 .chip{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 15px;cursor:pointer;font-size:15px;font-weight:600;min-height:44px;display:flex;gap:8px;align-items:center}
 .chip i{font-style:normal;color:var(--mute);font-size:13px;font-weight:500}
 .chip:hover{border-color:var(--ink)}
@@ -228,5 +241,3 @@ footer .logo{display:flex;flex-direction:column;gap:12px}
 footer .logo svg{width:34px;height:34px;fill:var(--k)}
 footer .logo b{font-size:28px;line-height:1;letter-spacing:-.03em;max-width:9ch}
 footer a{font-weight:600}
-
-/* layout v2 */
