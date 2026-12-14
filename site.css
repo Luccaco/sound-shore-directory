@@ -228,3 +228,5 @@ footer .logo{display:flex;flex-direction:column;gap:12px}
 footer .logo svg{width:34px;height:34px;fill:var(--k)}
 footer .logo b{font-size:28px;line-height:1;letter-spacing:-.03em;max-width:9ch}
 footer a{font-weight:600}
+
+/* layout v2 */
