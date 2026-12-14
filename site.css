@@ -95,7 +95,7 @@ select{border:1.5px solid var(--line);background:var(--card);color:var(--ink);bo
 .det .row{display:flex;gap:8px;align-items:baseline}.det .row svg{flex:none;transform:translateY(2px)}
 .ph{white-space:nowrap;font-variant-numeric:tabular-nums}
 .badge{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 9px;margin-top:8px}
-.b-chamber{background:light-dark(#DDF3E4,#173A2A);color:light-dark(#17603A,#8FDDAF)}.b-website{background:var(--blue-bg);color:var(--blue-ink)}.b-unverified{background:var(--y2);color:var(--mute);font-weight:500}
+.b-chamber{background:light-dark(#DDF3E4,#173A2A);color:light-dark(#17603A,#8FDDAF)}.b-website{background:var(--blue-bg);color:var(--blue-ink)}.b-unverified{background:var(--y2);color:var(--mute);font-weight:500}.b-owner{background:var(--y);color:#111827;box-shadow:inset 0 0 0 1.5px #111827}
 .empty{padding:40px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:14px;grid-column:1/-1}
 .more{display:block;margin:20px auto 0}
 .promo{background:var(--y);border-color:var(--k);color:var(--k)}
