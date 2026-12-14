@@ -360,6 +360,7 @@ form.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     <label class="full"><span>Business name <span class="req" aria-hidden="true">*</span></span><input name="name" required aria-required="true" autocomplete="organization"><small class="ferr" hidden></small></label>
     <label><span>Category <span class="req" aria-hidden="true">*</span></span><select name="category" id="fcat" required aria-required="true"></select><small class="ferr" hidden></small></label>
     <label><span>Town <span class="req" aria-hidden="true">*</span></span><select name="town" id="ftown" required aria-required="true"></select><small class="ferr" hidden></small></label>
+    <label class="full" id="kindwrap" hidden><span>What kind of business? <span class="req" aria-hidden="true">*</span></span><input name="kind" id="fkind" maxlength="80" placeholder="For example: Electrician, Tutoring, Bike shop" autocomplete="off"><small class="ferr" hidden></small></label>
     <label class="full"><span>Street address <span class="req" aria-hidden="true">*</span></span><input name="address" required aria-required="true" autocomplete="street-address"><small class="ferr" hidden></small></label>
     <label><span>Phone <span class="req" aria-hidden="true">*</span></span><input name="phone" type="tel" required aria-required="true" autocomplete="tel"><small class="ferr" hidden></small></label>
     <label><span>Website <span class="opt">(optional)</span></span><input name="website" type="url" placeholder="https://"><small class="ferr" hidden></small></label>
@@ -550,13 +551,16 @@ $("photos").addEventListener("change",e=>{addPhotos([...e.target.files]);e.targe
 $("drop").addEventListener("drop",e=>addPhotos([...e.dataTransfer.files]));
 function fieldErr(el,msg){const s=el.parentElement.querySelector(".ferr");el.classList.toggle("bad",!!msg);el.setAttribute("aria-invalid",msg?"true":"false");if(s){s.textContent=msg||"";s.hidden=!msg}}
 function check(el){const n=el.name,v=el.value.trim();let m="";
+ if(n==="kind"){if($("fcat").value==="Other"&&!v)m="Tell us what kind of business this is.";fieldErr(el,m);return !m}
  if(MSG[n]&&!v)m=MSG[n];
  else if(n==="email"&&!el.checkValidity())m="That email address doesn’t look right.";
  else if(n==="phone"&&v.replace(/\D/g,"").length<10)m="Please enter a 10-digit phone number.";
  else if(n==="website"&&v&&!/^https?:\/\/\S+\.\S+/.test(v))m="Website should start with https://";
  fieldErr(el,m);return !m}
 F.querySelectorAll("input,select").forEach(el=>{if(el.name==="company_fax"||el.type==="file")return;el.addEventListener("blur",()=>{if(el.value||el.classList.contains("bad"))check(el)});el.addEventListener("change",()=>{if(el.classList.contains("bad"))check(el)})});
-function resetForm(){$("fstatus").hidden=true;PHOTOS=[];drawThumbs();$("photoerr").hidden=true;F.querySelectorAll(".bad").forEach(el=>fieldErr(el,""));const t=$("thanks");if(t){t.remove();F.hidden=false;F.reset();setIntent("new")}}
+function kindToggle(){const o=$("fcat").value==="Other";$("kindwrap").hidden=!o;$("fkind").required=o;$("fkind").setAttribute("aria-required",o);if(!o){$("fkind").value="";fieldErr($("fkind"),"")}}
+$("fcat").addEventListener("change",()=>{kindToggle();if($("fcat").value==="Other")$("fkind").focus()});
+function resetForm(){$("fstatus").hidden=true;PHOTOS=[];drawThumbs();$("photoerr").hidden=true;F.querySelectorAll(".bad").forEach(el=>fieldErr(el,""));const t=$("thanks");if(t){t.remove();F.hidden=false;F.reset();setIntent("new")}kindToggle()}
 F.addEventListener("submit",async e=>{e.preventDefault();
  const bad=[...F.querySelectorAll("input,select")].filter(el=>el.name!=="company_fax"&&el.type!=="file"&&!check(el));
  const iv=F.querySelector("[name=intent]:checked").value;
@@ -567,6 +571,7 @@ F.addEventListener("submit",async e=>{e.preventDefault();
  if(!FORM_ENDPOINT){showStatus("err","Sorry, the form is temporarily unavailable. Please email soundshoredispatch@gmail.com.");return}
  const btn=$("sendbtn");btn.disabled=true;btn.textContent="Sending…";
  try{const body={company_fax:E["company_fax"].value,photos:[]};["intent","plan","name","category","town","address","phone","website","email","notes"].forEach(k=>{const el=k==="intent"||k==="plan"?F.querySelector(`[name=${k}]:checked`):E[k];body[k]=el?el.value:""});
+  if(body.category==="Other")body.category="Other: "+E["kind"].value.trim();
   if(iv!=="featured")body.plan="";else body.photos=await Promise.all(PHOTOS.map(f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok({name:f.name,type:f.type,data:String(r.result).split(",")[1]});r.onerror=no;r.readAsDataURL(f)})));
   const res=await fetch(FORM_ENDPOINT,{method:"POST",body:JSON.stringify(body)});
   const j=await res.json().catch(()=>({}));if(!res.ok||!j.ok)throw new Error(j.error||res.status);
