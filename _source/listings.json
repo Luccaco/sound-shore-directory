@@ -3230,5 +3230,31 @@
   "instagram": "korisassowerteam",
   "status": "website",
   "source": "Business website (korisassower.com); added by Sound Shore Dispatch, Dec 15 2026"
+ },
+ {
+  "name": "Varmax Liquor Pantry",
+  "category": "Wine & Spirits",
+  "town": "Port Chester",
+  "address": "16 Putnam Ave, Port Chester, NY 10573",
+  "phone": "(914) 937-4930",
+  "website": "https://www.varmax.com/",
+  "instagram": "varmaxliquorpantry",
+  "status": "website",
+  "source": "Business website (varmax.com); submitted by owner via directory form, Dec 16 2026",
+  "claimed": true,
+  "claimed_on": "December 2026"
+ },
+ {
+  "name": "Port Chester-Rye Brook Public Library",
+  "category": "Community",
+  "town": "Port Chester",
+  "address": "1 Haseco Ave, Port Chester, NY 10573",
+  "phone": "(914) 939-6710",
+  "website": "https://portchester-ryebrooklibrary.org/",
+  "instagram": "pcrblibrary",
+  "status": "website",
+  "source": "Library website (portchester-ryebrooklibrary.org); submitted by library staff via directory form, Dec 16 2026",
+  "claimed": true,
+  "claimed_on": "December 2026"
  }
 ]
